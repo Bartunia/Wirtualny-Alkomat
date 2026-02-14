@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zaawansowany Wirtualny Alkomat</title>
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #eef2f5;
+        display: flex;
+        justify-content: center;
+        padding: 20px;
+        min-height: 100vh;
+      }
+      .card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        width: 100%;
+        max-width: 450px;
+        height: fit-content;
+      }
+      h2 {
+        color: #2c3e50;
+        text-align: center;
+        margin-top: 0;
+        margin-bottom: 25px;
+      }
+      .section-title {
+        font-size: 14px;
+        text-transform: uppercase;
+        color: #7f8c8d;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 5px;
+        margin-top: 20px;
+      }
+      .input-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+      .input-group {
+        flex: 1;
+      }
+      label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #34495e;
+      }
+      input, select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #dcdcdc;
+        border-radius: 8px;
+        box-sizing: border-box;
+        font-size: 14px;
+        background: #fdfdfd;
+      }
+      input:focus, select:focus {
+        border-color: #3498db;
+        outline: none;
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+        transition: background 0.2s;
+      }
+      .btn-add {
+        background: #3498db;
+        color: white;
+        margin-top: 5px;
+      }
+      .btn-add:hover {
+        background: #2980b9;
+      }
+      .btn-calc {
+        background: #27ae60;
+        color: white;
+        margin-top: 25px;
+        font-size: 16px;
+        padding: 15px;
+      }
+      .btn-calc:hover {
+        background: #219150;
+      }
+      .drink-list {
+        list-style: none;
+        padding: 0;
+        margin: 10px 0;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .drink-item {
+        padding: 10px;
+        background: #fafafa;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+      }
+      .drink-item:last-child {
+        border-bottom: none;
+      }
+      .btn-remove {
+        background: #e74c3c;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        padding: 4px 8px;
+        font-size: 12px;
+        cursor: pointer;
+        width: auto;
+        margin: 0;
+      }
+      #wynik {
+        margin-top: 25px;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        display: none;
+      }
+      .result-big {
+        font-size: 36px;
+        font-weight: 800;
+        display: block;
+        margin: 10px 0;
+      }
+      .sober-info {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid rgba(0,0,0,0.1);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .safe { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+      .warning { background: #fff3e0; color: #ef6c00; border: 1px solid #ffcc80; }
+      .danger { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h2>Alkomat Pro</h2>
+
+      <div class="section-title">Twoje Dane</div>
+      <div class="input-row">
+        <div class="input-group">
+          <label>Płeć</label>
+          <select id="plec">
+            <option value="0.7">Mężczyzna</option>
+            <option value="0.6">Kobieta</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Waga (kg)</label>
+          <input type="number" id="waga" value="80" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Stan żołądka</label>
+        <select id="zoladek">
+          <option value="1.0">Pusty / Lekki posiłek</option>
+          <option value="0.8">Pełny / Obfity posiłek</option>
+        </select>
+      </div>
+
+      <div class="section-title">Spożyty Alkohol</div>
+      <div class="input-row">
+        <div class="input-group" style="flex: 2;">
+          <label>Rodzaj</label>
+          <select id="typAlkoholu">
+            <option value="5">Piwo (5%)</option>
+            <option value="12">Wino (12%)</option>
+            <option value="40">Wódka (40%)</option>
+            <option value="35">Whisky/Gin (35%)</option>
+            <option value="15">Drinki słabe (15%)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Ml</label>
+          <input type="number" id="iloscMl" value="500" />
+        </div>
+      </div>
+      <button class="btn-add" onclick="dodajAlkohol()">+ Dodaj do listy</button>
+      
+      <ul id="listaAlkoholi" class="drink-list" style="display:none;"></ul>
+
+      <div class="section-title">Czas</div>
+      <div class="input-group">
+        <label>Ile godzin minęło od rozpoczęcia picia?</label>
+        <input type="number" id="czas" value="0" step="0.5" min="0" />
+      </div>
+
+      <button class="btn-calc" onclick="oblicz()">OBLICZ WYNIK</button>
+
+      <div id="wynik"></div>
+    </div>
+
+    <script>
+      let spozyteAlkohole = [];
+
+      function dodajAlkohol() {
+        const select = document.getElementById("typAlkoholu");
+        const moc = parseFloat(select.value);
+        const nazwa = select.options[select.selectedIndex].text;
+        const ilosc = parseFloat(document.getElementById("iloscMl").value);
+
+        if (!ilosc || ilosc <= 0) return;
+
+        spozyteAlkohole.push({ nazwa, moc, ilosc });
+        odswiezListe();
+      }
+
+      function usunAlkohol(index) {
+        spozyteAlkohole.splice(index, 1);
+        odswiezListe();
+      }
+
+      function odswiezListe() {
+        const lista = document.getElementById("listaAlkoholi");
+        lista.innerHTML = "";
+        
+        if (spozyteAlkohole.length > 0) {
+          lista.style.display = "block";
+          spozyteAlkohole.forEach((item, index) => {
+            const li = document.createElement("li");
+            li.className = "drink-item";
+            li.innerHTML = `
+              <span>${item.nazwa} (${item.ilosc}ml)</span>
+              <button class="btn-remove" onclick="usunAlkohol(${index})">Usuń</button>
+            `;
+            lista.appendChild(li);
+          });
+        } else {
+          lista.style.display = "none";
+        }
+      }
+
+      function oblicz() {
+        const waga = parseFloat(document.getElementById("waga").value);
+        const plec = parseFloat(document.getElementById("plec").value);
+        const zoladek = parseFloat(document.getElementById("zoladek").value);
+        const czas = parseFloat(document.getElementById("czas").value);
+        const wynikDiv = document.getElementById("wynik");
+
+        if (!waga || waga <= 0) {
+          alert("Podaj prawidłową wagę.");
+          return;
+        }
+
+        if (spozyteAlkohole.length === 0) {
+          alert("Dodaj przynajmniej jeden napój.");
+          return;
+        }
+
+        let sumaGramow = 0;
+        spozyteAlkohole.forEach(item => {
+          sumaGramow += item.ilosc * (item.moc / 100) * 0.8;
+        });
+
+        sumaGramow = sumaGramow * zoladek;
+
+        let promile = sumaGramow / (plec * waga);
+        const spalanieNaGodzine = 0.15;
+
+        if (czas > 0) {
+            const spalono = spalanieNaGodzine * czas;
+            promile = promile - spalono;
+        }
+
+        if (promile < 0) promile = 0;
+
+        let czasDo00 = 0;
+        let czasDo02 = 0;
+
+        if (promile > 0) {
+          czasDo00 = promile / spalanieNaGodzine;
+          czasDo02 = (promile - 0.2) / spalanieNaGodzine;
+          if (czasDo02 < 0) czasDo02 = 0;
+        }
+
+        wynikDiv.style.display = "block";
+        wynikDiv.className = "";
+
+        if (promile < 0.2) {
+            wynikDiv.classList.add("safe");
+        } else if (promile < 0.5) {
+            wynikDiv.classList.add("warning");
+        } else {
+            wynikDiv.classList.add("danger");
+        }
+
+        wynikDiv.innerHTML = `
+          Aktualne stężenie:
+          <span class="result-big">${promile.toFixed(2)} ‰</span>
+          <div class="sober-info">
+            <strong>Szacowany czas trzeźwienia:</strong><br>
+            Możesz prowadzić (poniżej 0.2‰): za ok. <strong>${czasDo02.toFixed(1)} h</strong><br>
+            Całkowita trzeźwość (0.00‰): za ok. <strong>${czasDo00.toFixed(1)} h</strong>
+          </div>
+        `;
+      }
+    </script>
+  </body>
+</html>
